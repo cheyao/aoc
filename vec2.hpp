@@ -36,8 +36,20 @@ std::pair<T, U> operator-(std::pair<T, U> l, const std::pair<T, U>& r) noexcept 
 }
 
 template <typename T, typename U>
+std::pair<T, U> operator-(std::pair<T, U> l) noexcept {
+    l.first = -l.first;
+    l.second = -l.second;
+	return l;
+}
+
+template <typename T, typename U>
 std::pair<T, T> operator*(const std::pair<T, T>& l, const U r) noexcept {
 	return {l.first * r, l.second * r};
+}
+
+template <typename T, typename U>
+std::pair<T, T> operator/(const std::pair<T, T>& l, const U r) noexcept {
+	return {l.first / r, l.second / r};
 }
 
 template <typename U> char& at(std::vector<std::string>& map, const std::pair<U, U>& l) noexcept {
@@ -81,3 +93,4 @@ constexpr const vec2 UP = std::make_pair(0, -1);
 constexpr const vec2 DOWN = std::make_pair(0, 1);
 constexpr const vec2 LEFT = std::make_pair(-1, 0);
 constexpr const vec2 RIGHT = std::make_pair(1, 0);
+constexpr const vec2 ZERO = std::make_pair(1, 0);
