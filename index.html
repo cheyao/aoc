@@ -131,7 +131,7 @@ li.L1,li.L3,li.L5,li.L7,li.L9 { }
 </style>
 <script>
 	function get(url) {
-		fetch("/static/aoc/" + url)
+		fetch("/" + url)
 			.then((res) => res.text())
 			.then((text) => {
 				document.getElementById("code_pre").classList.remove("prettyprinted");
@@ -154,13 +154,31 @@ li.L1,li.L3,li.L5,li.L7,li.L9 { }
 		<div id="body">
 		<div id="main">
 			<h2>-- Advent of Code Solutions in C++ --</h2>
-			<p>Questions not included due to AOC creator's will (Don't wanna be a bitch as others were)</p>
-			<p>Please mainly rate the solutions, the website is a bonus :P (I know 0 html/js/css)</p>
+			<p>MOstly using modern C++, must be compiled with at least C++23</p>
 		<div id="flex">
 			<div id="select" class="half" style="margin-left: 5%; float: left; width: 40%; margin-bottom: 7%;">
 				<button onClick="get('introduction.cpp')">Introduction</button>
 				<button onClick="get('algorithms.hpp')">Algorithms header</button>
 				<button onClick="get('vec2.hpp')">Vec2 support header</button>
+				<p>2026</p>
+				<button onClick="get('2026/01.cpp')">Day 1</button>
+				<button onClick="get('2026/02.cpp')">Day 2</button>
+				<button onClick="get('2026/03.cpp')">Day 3</button>
+				<button onClick="get('2026/04.cpp')">Day 4</button>
+				<button onClick="get('2026/05.cpp')">Day 5</button>
+				<button onClick="get('2026/06.cpp')">Day 6</button>
+				<button onClick="get('2026/07.cpp')">Day 7</button>
+				<button onClick="get('2026/08.cpp')">Day 8</button>
+				<p>2025</p>
+				<button onClick="get('2025/01.cpp')">Day 1</button>
+				<button onClick="get('2025/02.cpp')">Day 2</button>
+				<button onClick="get('2025/03.cpp')">Day 3</button>
+				<button onClick="get('2025/04.cpp')">Day 4</button>
+				<button onClick="get('2025/05.cpp')">Day 5</button>
+				<button onClick="get('2025/06.cpp')">Day 6</button>
+				<button onClick="get('2025/07.cpp')">Day 7</button>
+				<button onClick="get('2025/08.cpp')">Day 8</button>
+				<button onClick="get('2025/09.cpp')">Day 9</button>
 				<p>2024</p>
 				<button onClick="get('2024/01.cpp')">Day 1</button>
 				<button onClick="get('2024/02.cpp')">Day 2</button>
