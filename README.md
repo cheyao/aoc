@@ -1,14 +1,19 @@
 # C++ advent of code solutions
 
+The solutions for https://adventofcode.com/
+
 - Entirely in C++
 - No external libraries
 - Uses newest C++26 features
-- Optimized, everything works under 0.5 seconds
-- Most of the solutions are made in the same day as the puzzle
-- 37+ hrs used
-- All the solutions for 2024 are custom made!
+- Clean code
 
-![](https://cloud-gtl8lxc1j-hack-club-bot.vercel.app/0image.png)
+![](https://icy.computer/aoc.png)
 
-See you in 2025!
+The website is pretty simple, only static html and javascript. It just showcases all solutions that I've written over the days. The solution index is manually updated.
+
+I also included a few custom header-only libs, such as vec2.hpp, vec3.hpp and algorithms.hpp. Includes common lin algebra operations and algorithms such as BFS and A*.
+
+Credit for the theme goes to AoC
+
+See you in 2027!
 
