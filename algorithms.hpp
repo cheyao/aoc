@@ -54,11 +54,14 @@ void bronKerbosch(const std::unordered_map<T, std::vector<T>>& edges, std::vecto
 	}
 }
 
-template <typename T>
-std::unordered_map<vec2, vec2> BFS(const vec2 start, const vec2 end,
-								   const std::function<std::vector<vec2>(vec2)> neighbors) {
+inline std::unordered_map<vec2, vec2> BFS(const vec2 start, const vec2 end,
+								   const std::function<std::vector<vec2>(vec2)>& neighbors,
+								   const bool early_exit) {
 	std::deque<vec2> frontiere;
 	std::unordered_map<vec2, vec2> came_from;
+
+	frontiere.emplace_back(start);
+	came_from[start] = start;
 
 	while (!frontiere.empty()) {
 		const auto current = frontiere.front();
@@ -69,6 +72,10 @@ std::unordered_map<vec2, vec2> BFS(const vec2 start, const vec2 end,
 				frontiere.emplace_back(next);
 
 				came_from[next] = current;
+
+				if (early_exit && next == end) {
+                    return came_from;
+				}
 			}
 		}
 	}

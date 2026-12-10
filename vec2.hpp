@@ -35,10 +35,9 @@ std::pair<T, U> operator-(std::pair<T, U> l, const std::pair<T, U>& r) noexcept 
 	return l;
 }
 
-template <typename T, typename U>
-std::pair<T, U> operator-(std::pair<T, U> l) noexcept {
-    l.first = -l.first;
-    l.second = -l.second;
+template <typename T, typename U> std::pair<T, U> operator-(std::pair<T, U> l) noexcept {
+	l.first = -l.first;
+	l.second = -l.second;
 	return l;
 }
 
@@ -52,12 +51,12 @@ std::pair<T, T> operator/(const std::pair<T, T>& l, const U r) noexcept {
 	return {l.first / r, l.second / r};
 }
 
-template <typename U> char& at(std::vector<std::string>& map, const std::pair<U, U>& l) noexcept {
+template <typename T> char& at(std::vector<std::string>& map, const std::pair<T, T>& l) noexcept {
 	return map[l.second][l.first];
 }
 
-template <typename U>
-const char& at(const std::span<std::string> map, const std::pair<U, U>& l) noexcept {
+template <typename T>
+const char& at(const std::span<std::string> map, const std::pair<T, T>& l) noexcept {
 	return map[l.second][l.first];
 }
 
@@ -66,8 +65,15 @@ inline T& at(std::vector<std::vector<T>>& map, const std::pair<U, U>& l) noexcep
 	return map[l.second][l.first];
 }
 
-template <typename U>
-inline bool valid(const std::span<std::string> map, const std::pair<U, U>& pos) noexcept {
+template <typename T>
+inline bool valid(const std::span<const std::string> map, const std::pair<T, T>& pos) noexcept {
+	return (pos.first < map[0].size() && pos.first >= 0 && pos.second < map.size() &&
+			pos.second >= 0);
+}
+
+template <typename T, typename U>
+inline bool valid(const std::vector<const std::vector<T>> map,
+				  const std::pair<U, U>& pos) noexcept {
 	return (pos.first < map[0].size() && pos.first >= 0 && pos.second < map.size() &&
 			pos.second >= 0);
 }

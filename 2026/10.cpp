@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <fstream>
 #include <iostream>
+#include <queue>
 #include <ranges>
 #include <string>
 #include <unordered_map>
@@ -41,7 +42,7 @@ static std::unordered_map<char, vec2> ctod = {
 	{'D', DOWN},
 };
 
-std::pair<std::uint64_t, std::vector<std::string>> solve_region(std::vector<std::string>& map) {
+std::uint64_t solve_region(std::vector<std::string>& map) {
 	std::vector<vec2> starts;
 	std::vector<vec2> ends;
 
@@ -57,7 +58,6 @@ std::pair<std::uint64_t, std::vector<std::string>> solve_region(std::vector<std:
 	assert(starts.size() == ends.size());
 
 	std::uint64_t sum = 0;
-	std::vector<std::string> commands;
 
 	for (const auto& [start, end] : std::views::zip(starts, ends)) {
 		auto path = BFS(
@@ -74,15 +74,13 @@ std::pair<std::uint64_t, std::vector<std::string>> solve_region(std::vector<std:
 			true);
 
 		std::uint64_t dist = 0;
-		commands.emplace_back("");
 		for (vec2 pos = end; pos != start; pos = path[pos]) {
 			++dist;
-			commands.back() += dtoc[pos - path[pos]];
 		}
 		sum += dist;
 	}
 
-	return std::make_pair(sum, commands);
+	return sum;
 }
 
 auto part1() {
@@ -93,133 +91,132 @@ auto part1() {
 	std::vector<std::string> map;
 	for (const auto& line : input) {
 		if (line.empty()) {
-			sum *= solve_region(map).first;
+			sum *= solve_region(map);
 			map.clear();
 			continue;
 		}
 
 		map.emplace_back(line);
 	}
-	sum *= solve_region(map).first;
+	sum *= solve_region(map);
 
 	std::cout << "Part 1: " << sum << '\n';
 }
 
-// WARN: All command strings are in reverse
-std::uint64_t find_least(std::vector<std::string>& map, std::vector<std::string> commands) {
+struct StateHash {
+	size_t operator()(const std::vector<vec2>& v) const {
+		size_t h = 0;
+		for (const auto& p : v)
+			h = h * 31 + std::hash<vec2>{}(p);
+		return h;
+	}
+};
+
+std::uint64_t A_STAR(std::vector<std::string>& map) {
+	// Re-impl of the BFS to calculate cost
 	std::vector<vec2> starts;
-	std::vector<vec2> ends;
+	std::deque<vec2> q;
+	std::unordered_map<vec2, std::uint64_t> dist;
 
-	for (int x = 0; x < map[0].size(); ++x) {
-		if (map[1][x] == '@') {
-			starts.emplace_back(vec2{x, 1});
-		}
-		if (map[map.size() - 2][x] == 'S') {
-			ends.emplace_back(vec2{x, map.size() - 2});
+	for (int y = 0; y < (int)map.size(); ++y) {
+		for (int x = 0; x < (int)map[y].size(); ++x) {
+			if (map[y][x] == '@') {
+				starts.push_back(vec2{x, y});
+			}
+			if (map[y][x] == 'S') {
+				dist[vec2{x, y}] = 0;
+				q.push_back(vec2{x, y});
+			}
 		}
 	}
 
-	std::string least_seq;
-	std::unordered_map<char, std::uint64_t> weights;
-
-	std::uint64_t c_count = 0;
-
-	bool clear = false;
-	while (!clear) {
-		// Find max weight
-		weights.clear();
-		for (const auto& command : commands) {
-			if (command.empty()) {
-				continue;
-			}
-
-			weights[command.back()] += 1;
-		}
-
-		// Sort by max
-		std::vector<std::pair<char, std::uint64_t>> v_weights;
-		for (const auto& [ch, count] : weights) {
-			v_weights.emplace_back(ch, count);
-		}
-		std::ranges::sort(v_weights,
-						  [](const auto& a, const auto& b) { return a.second > b.second; });
-
-		// Go from best to worst to find best one
-		for (const auto& c : v_weights | std::views::keys) {
-			bool valid = true;
-			for (const auto& [i, command] : std::views::enumerate(commands)) {
-				if (!command.empty() && command.back() == c) {
-					continue;
-				}
-
-				// Verify that we are ramming against a wall
-				if (at(map, starts[i] + ctod[c]) != '#') {
-					valid = false;
-					break;
-				}
-			}
-
-			// Pass if invalid
-			if (!valid) {
-				continue;
-			}
-
-			// Now we proceed with popping c until
-			bool changed = false;
-			while (!changed) {
-				for (const auto& [i, command] : std::views::enumerate(commands)) {
-					if (command.empty()) {
-						continue;
-					}
-
-					if (command.back() != c) {
-						continue;
-					}
-
-					assert(at(map, starts[i] + ctod[c]) != '#');
-					starts[i] += ctod[c];
-					command.pop_back();
-
-					if (command.empty() || command.back() != c) {
-						changed = true;
-					}
-				}
-				c_count += 1;
-			}
-
-            break;
-		}
-
-		bool has_filled = false;
-		for (const auto& command : commands) {
-			if (!command.empty()) {
-				has_filled = true;
-				break;
+	while (!q.empty()) {
+		auto cur = q.front();
+		q.pop_front();
+		for (const auto& dir : {UP, DOWN, LEFT, RIGHT}) {
+			auto n = cur + dir;
+			if (valid(map, n) && at(map, n) != '#' && !dist.contains(n)) {
+				dist[n] = dist[cur] + 1;
+				q.push_back(n);
 			}
 		}
-		clear = !has_filled;
 	}
 
-	return c_count;
+	const auto h = [&](const std::vector<vec2>& s) {
+		std::uint64_t m = 0;
+		for (const auto& p : s)
+			m = std::max(m, dist.at(p));
+		return m;
+	};
+	const auto done = [&](const std::vector<vec2>& s) {
+		for (const auto& p : s)
+			if (at(map, p) != 'S')
+				return false;
+		return true;
+	};
+
+	using Node = std::pair<std::uint64_t, std::vector<vec2>>; // (f, state)
+	const auto cmp = [](const Node& a, const Node& b) { return a.first > b.first; };
+	std::priority_queue<Node, std::vector<Node>, decltype(cmp)> frontier(cmp);
+	std::unordered_map<std::vector<vec2>, std::uint64_t, StateHash> cost_till_now;
+
+	cost_till_now[starts] = 0;
+	frontier.emplace(h(starts), starts);
+
+	// True A*
+	while (!frontier.empty()) {
+		auto [f, cur] = frontier.top();
+		frontier.pop();
+
+		const auto current_cost = cost_till_now[cur];
+		if (f > current_cost + h(cur))
+			continue;
+		if (done(cur))
+			return current_cost;
+
+		for (const auto& dir : {UP, DOWN, LEFT, RIGHT}) {
+			auto next = cur;
+
+			for (auto& p : next) {
+				if (valid(map, p + dir) && at(map, p + dir) != '#') {
+					p = p + dir;
+				}
+			}
+
+			if (next == cur) {
+				continue;
+			}
+
+			auto it = cost_till_now.find(next);
+			if (it == cost_till_now.end() || current_cost + 1 < it->second) {
+				cost_till_now[next] = current_cost + 1;
+				frontier.emplace(current_cost + 1 + h(next), std::move(next));
+			}
+		}
+	}
+	return 0;
 }
 
 auto part2() {
 	const auto& input = get();
 
-	std::uint64_t sum = 1;
-
-	std::vector<std::string> map;
+	std::vector<std::vector<std::string>> maps(1);
 	for (const auto& line : input) {
 		if (line.empty()) {
-			std::cout << find_least(map, solve_region(map).second) << '\n';
-			map.clear();
-			break;
+			maps.emplace_back(std::vector<std::string>());
+			continue;
 		}
 
-		map.emplace_back(line);
+		maps.back().emplace_back(line);
 	}
 
-	std::cout << "Part 2: " << sum << '\n';
+	// Run A*
+	std::uint64_t tsum = 1;
+	for (auto& map : maps) {
+		tsum *= A_STAR(map);
+	}
+
+	std::cout << "Part 2: " << tsum << '\n';
 }
 
 int main() {
